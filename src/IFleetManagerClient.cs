@@ -1,6 +1,7 @@
 ﻿using GAAPICommon.Constructors;
 using GAAPICommon.Enums;
 using GAAPICommon.Messages;
+using GAAPICommon.Services.FleetManager;
 using System.Net;
 
 namespace Guidance.FleetClients;
@@ -127,4 +128,40 @@ public interface IFleetManagerClient : IDisposable
     /// Unsubscribe from fleet state updates.
     /// </summary>
     public void Unsubscribe();
+
+    /// <summary>
+    /// Gets robot state transitions in [fromUtc, toUtc), newest first. Limit must be 1..1000.
+    /// </summary>
+    /// <returns>The results, or null when an exception is suppressed.</returns>
+    public IEnumerable<RobotEventDto>? GetRobotEvents(string ipAddress, DateTimeOffset fromUtc, DateTimeOffset toUtc, RobotEventKind kind = RobotEventKind.Unspecified, int offset = 0, int limit = 100);
+
+    /// <summary>
+    /// Gets robot state transitions in [fromUtc, toUtc), newest first. Limit must be 1..1000.
+    /// </summary>
+    /// <returns>The results, or null when an exception is suppressed.</returns>
+    public Task<IEnumerable<RobotEventDto>?> GetRobotEventsAsync(string ipAddress, DateTimeOffset fromUtc, DateTimeOffset toUtc, RobotEventKind kind = RobotEventKind.Unspecified, int offset = 0, int limit = 100);
+
+    /// <summary>
+    /// Gets robot event counts across [fromUtc, toUtc), independent of pagination.
+    /// </summary>
+    /// <returns>The results, or null when an exception is suppressed.</returns>
+    public IEnumerable<RobotEventCountDto>? GetRobotEventCounts(string ipAddress, DateTimeOffset fromUtc, DateTimeOffset toUtc, RobotEventKind kind = RobotEventKind.Unspecified);
+
+    /// <summary>
+    /// Gets robot event counts across [fromUtc, toUtc), independent of pagination.
+    /// </summary>
+    /// <returns>The results, or null when an exception is suppressed.</returns>
+    public Task<IEnumerable<RobotEventCountDto>?> GetRobotEventCountsAsync(string ipAddress, DateTimeOffset fromUtc, DateTimeOffset toUtc, RobotEventKind kind = RobotEventKind.Unspecified);
+
+    /// <summary>
+    /// Resets the specified vehicle.
+    /// </summary>
+    /// <returns>True on success; false on a service failure or suppressed exception.</returns>
+    public bool ResetVehicle(string ipAddress);
+
+    /// <summary>
+    /// Resets the specified vehicle.
+    /// </summary>
+    /// <returns>True on success; false on a service failure or suppressed exception.</returns>
+    public Task<bool> ResetVehicleAsync(string ipAddress);
 }
