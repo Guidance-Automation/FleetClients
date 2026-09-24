@@ -14,6 +14,181 @@ namespace Guidance.FleetClients;
 /// </summary>
 public class FleetManagerClient : IFleetManagerClient
 {
+    /// <summary>
+    /// Gets robot state transitions in [fromUtc, toUtc), newest first. Limit must be 1..1000.
+    /// </summary>
+    /// <returns>The results, or null when an exception is suppressed.</returns>
+    public IEnumerable<RobotEventDto>? GetRobotEvents(string ipAddress, DateTimeOffset fromUtc, DateTimeOffset toUtc, RobotEventKind kind = RobotEventKind.Unspecified, int offset = 0, int limit = 100)
+    {
+        _logger?.LogTraceIfEnabled("[FleetManagerClient] GetRobotEvents() called");
+        try
+        {
+            GetRobotEventsRequest request = new()
+            {
+                IPAddress = ipAddress,
+                FromUtc = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(fromUtc),
+                ToUtc = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(toUtc),
+                Kind = kind,
+                Offset = offset,
+                Limit = limit
+            };
+            GetRobotEventsResult response = _client.GetRobotEvents(request);
+            return response.Events;
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogErrorIfEnabled(ex, "[FleetManagerClient] GetRobotEvents failed");
+            if (_rethrow)
+                throw;
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Gets robot state transitions in [fromUtc, toUtc), newest first. Limit must be 1..1000.
+    /// </summary>
+    /// <returns>The results, or null when an exception is suppressed.</returns>
+    public async Task<IEnumerable<RobotEventDto>?> GetRobotEventsAsync(string ipAddress, DateTimeOffset fromUtc, DateTimeOffset toUtc, RobotEventKind kind = RobotEventKind.Unspecified, int offset = 0, int limit = 100)
+    {
+        _logger?.LogTraceIfEnabled("[FleetManagerClient] GetRobotEventsAsync() called");
+        try
+        {
+            GetRobotEventsRequest request = new()
+            {
+                IPAddress = ipAddress,
+                FromUtc = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(fromUtc),
+                ToUtc = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(toUtc),
+                Kind = kind,
+                Offset = offset,
+                Limit = limit
+            };
+            GetRobotEventsResult response = await _client.GetRobotEventsAsync(request);
+            return response.Events;
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogErrorIfEnabled(ex, "[FleetManagerClient] GetRobotEventsAsync failed");
+            if (_rethrow)
+                throw;
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Gets robot event counts across [fromUtc, toUtc), independent of pagination.
+    /// </summary>
+    /// <returns>The results, or null when an exception is suppressed.</returns>
+    public IEnumerable<RobotEventCountDto>? GetRobotEventCounts(string ipAddress, DateTimeOffset fromUtc, DateTimeOffset toUtc, RobotEventKind kind = RobotEventKind.Unspecified)
+    {
+        _logger?.LogTraceIfEnabled("[FleetManagerClient] GetRobotEventCounts() called");
+        try
+        {
+            GetRobotEventCountsRequest request = new()
+            {
+                IPAddress = ipAddress,
+                FromUtc = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(fromUtc),
+                ToUtc = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(toUtc),
+                Kind = kind
+            };
+            GetRobotEventCountsResult response = _client.GetRobotEventCounts(request);
+            return response.Counts;
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogErrorIfEnabled(ex, "[FleetManagerClient] GetRobotEventCounts failed");
+            if (_rethrow)
+                throw;
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Gets robot event counts across [fromUtc, toUtc), independent of pagination.
+    /// </summary>
+    /// <returns>The results, or null when an exception is suppressed.</returns>
+    public async Task<IEnumerable<RobotEventCountDto>?> GetRobotEventCountsAsync(string ipAddress, DateTimeOffset fromUtc, DateTimeOffset toUtc, RobotEventKind kind = RobotEventKind.Unspecified)
+    {
+        _logger?.LogTraceIfEnabled("[FleetManagerClient] GetRobotEventCountsAsync() called");
+        try
+        {
+            GetRobotEventCountsRequest request = new()
+            {
+                IPAddress = ipAddress,
+                FromUtc = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(fromUtc),
+                ToUtc = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(toUtc),
+                Kind = kind
+            };
+            GetRobotEventCountsResult response = await _client.GetRobotEventCountsAsync(request);
+            return response.Counts;
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogErrorIfEnabled(ex, "[FleetManagerClient] GetRobotEventCountsAsync failed");
+            if (_rethrow)
+                throw;
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Resets the specified vehicle.
+    /// </summary>
+    /// <returns>True on success; false on a service failure or suppressed exception.</returns>
+    public bool ResetVehicle(string ipAddress)
+    {
+        _logger?.LogTraceIfEnabled("[FleetManagerClient] ResetVehicle() called");
+        try
+        {
+            ResetVehicleRequest request = new()
+            {
+                IPAddress = ipAddress
+            };
+            GenericResult response = _client.ResetVehicle(request);
+            if (response.ServiceCode == (int)ServiceCode.NoError)
+                return true;
+
+            _logger?.LogErrorIfEnabled("[FleetManagerClient] ResetVehicle failed with {ServiceCode} and message {ExceptionMessage}", response.ServiceCode, response.ExceptionMessage);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogErrorIfEnabled(ex, "[FleetManagerClient] ResetVehicle failed");
+            if (_rethrow)
+                throw;
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Resets the specified vehicle.
+    /// </summary>
+    /// <returns>True on success; false on a service failure or suppressed exception.</returns>
+    public async Task<bool> ResetVehicleAsync(string ipAddress)
+    {
+        _logger?.LogTraceIfEnabled("[FleetManagerClient] ResetVehicleAsync() called");
+        try
+        {
+            ResetVehicleRequest request = new()
+            {
+                IPAddress = ipAddress
+            };
+            GenericResult response = await _client.ResetVehicleAsync(request);
+            if (response.ServiceCode == (int)ServiceCode.NoError)
+                return true;
+
+            _logger?.LogErrorIfEnabled("[FleetManagerClient] ResetVehicleAsync failed with {ServiceCode} and message {ExceptionMessage}", response.ServiceCode, response.ExceptionMessage);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogErrorIfEnabled(ex, "[FleetManagerClient] ResetVehicleAsync failed");
+            if (_rethrow)
+                throw;
+            return false;
+        }
+    }
+
+
     private bool _isDisposed;
     private CancellationTokenSource? _cts;
     private readonly FleetManagerServiceProto.FleetManagerServiceProtoClient _client;
